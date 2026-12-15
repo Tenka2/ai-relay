@@ -30,7 +30,7 @@
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",
-    "test": "node --test test/",
+    "test": "node --test test/*.test.js",
     "check": "node --check src/main/index.js && node --check src/main/view-manager.js && node --check src/main/services.js && node --check src/main/store.js && node --check src/main/identity.js && node --check src/preload/preload.js && node --check src/renderer/app.js",
     "icon": "rsvg-convert -w 512 -h 512 build/icon.svg -o build/icon.png",
     "dist": "electron-builder --linux",
