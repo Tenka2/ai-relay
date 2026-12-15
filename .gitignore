@@ -6,3 +6,16 @@ coverage/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Chromium session profiles — cookies are equivalent to passwords.
+# They live in ~/.config/ai-relay, but keep these rules as a safety net in
+# case a profile is ever copied into the repository by accident.
+Partitions/
+Cookies
+Cookies-journal
+Local Storage/
+Session Storage/
+IndexedDB/
+Service Worker/
+WebStorage/
+*.sqlite

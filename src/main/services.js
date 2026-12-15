@@ -53,10 +53,17 @@ function loadServices(userDataDir) {
 
   try {
     if (!fs.existsSync(file)) {
-      fs.mkdirSync(userDataDir, { recursive: true });
-      fs.writeFileSync(file, `${JSON.stringify(SERVICES_TEMPLATE, null, 2)}\n`);
+      fs.mkdirSync(userDataDir, { recursive: true, mode: 0o700 });
+      fs.writeFileSync(file, `${JSON.stringify(SERVICES_TEMPLATE, null, 2)}\n`, {
+        mode: 0o600,
+      });
     } else {
       raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+      try {
+        fs.chmodSync(file, 0o600);
+      } catch {
+        // Best effort: the parent directory is private anyway.
+      }
     }
   } catch (error) {
     console.error('[ai-relay] cannot read services.json:', error.message);

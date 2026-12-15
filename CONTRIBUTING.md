@@ -40,6 +40,7 @@ src/preload/preload.js    contextBridge API exposed to the chrome UI
 src/renderer/             tabs, toolbar, command palette (vanilla JS + CSS)
 src/shared/               pure helpers used by main, preload and tests
 test/                     node:test suites for src/shared
+scripts/check-sessions.sh git guard: refuses tracked cookies / session profiles
 ```
 
 ## Rules of the road
@@ -48,6 +49,11 @@ test/                     node:test suites for src/shared
 - **Remote pages stay sandboxed.** Never enable `nodeIntegration`, never disable `sandbox` or
   `contextIsolation` for a `WebContentsView`.
 - **No telemetry, no remote config, no third-party scripts** in the chrome UI.
+- **Never commit session data.** `~/.config/ai-relay` holds cookies that grant account access
+  without a password. `npm run check:sessions` (part of `npm run check`, CI and releases) rejects
+  tracked `Cookies`, `Partitions/`, `Local Storage/`, `Session Storage/`, `IndexedDB/` and
+  `Service Worker/` entries. If session data was committed by accident, remove it from git history
+  and log out of the affected services.
 - **Pure logic goes to `src/shared/`** with a test in `test/`. If you change link policy, service
   validation, shortcuts or zoom, add/adjust tests.
 - **Keep the service config backward compatible.** Unknown fields in `services.json` must be ignored,
@@ -56,7 +62,7 @@ test/                     node:test suites for src/shared
 
 ## Testing your change
 
-1. `npm test && npm run check`.
+1. `npm test && npm run check` (the check also enforces the no-session-data guard).
 2. `npm start`, then verify:
    - all three services load and keep their sessions after switching;
    - `Ctrl+1/2/3`, `Ctrl+Tab`, `Ctrl+K`, zoom and reload work while a page has focus;

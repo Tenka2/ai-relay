@@ -40,10 +40,11 @@ class Store {
 
   save() {
     try {
-      fs.mkdirSync(path.dirname(this.file), { recursive: true });
+      fs.mkdirSync(path.dirname(this.file), { recursive: true, mode: 0o700 });
       const tmp = `${this.file}.tmp`;
-      fs.writeFileSync(tmp, `${JSON.stringify(this.data, null, 2)}\n`);
+      fs.writeFileSync(tmp, `${JSON.stringify(this.data, null, 2)}\n`, { mode: 0o600 });
       fs.renameSync(tmp, this.file);
+      fs.chmodSync(this.file, 0o600);
     } catch (error) {
       console.error('[ai-relay] failed to save config:', error.message);
     }

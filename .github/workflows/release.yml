@@ -20,6 +20,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Session data guard
+        run: npm run check:sessions
       - run: npm test
       - run: npx electron-builder --linux AppImage deb --publish never
       - name: Write checksums

@@ -92,7 +92,13 @@ Build packages with `npm run dist` (AppImage + `.deb` in `dist/`).
 ## Privacy and sessions
 
 - Session data lives locally in `~/.config/ai-relay/` (profiles under `Partitions/`).
+- **Cookies are passwords.** Never commit, back up or share the session folder: a `Cookies` file
+  gives full account access without the password. Profiles live outside the repository, and
+  `npm run check:sessions` (also run in CI and before every release) fails if `Cookies`,
+  `Partitions/` or other session data gets tracked by git.
+- Permissions: `~/.config/ai-relay` is `700`, `config.json` / `services.json` are `600`.
 - `Ctrl+K` → “Log out (clear session)” wipes cookies, localStorage and cache for one service only.
+  Full reset: delete `~/.config/ai-relay/`.
 - Traffic goes directly to Anthropic, OpenAI and Google; AI Relay has no backend and no analytics.
 - Remote pages run sandboxed with `contextIsolation`, without Node.js integration.
 
