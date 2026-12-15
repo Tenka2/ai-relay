@@ -1,6 +1,6 @@
 {
   "name": "ai-relay",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "One window for Claude, ChatGPT and Gemini on Linux — isolated logins, instant switching.",
   "main": "src/main/index.js",
