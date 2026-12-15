@@ -1,0 +1,70 @@
+name: Bug report
+description: Report a crash, broken login or layout issue
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not paste cookies, tokens or private chat contents. Logs from the app are enough.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open AI Relay
+        2. Switch to Gemini with Ctrl+3
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: service
+    attributes:
+      label: Affected service
+      options:
+        - Claude
+        - ChatGPT
+        - Gemini
+        - A custom service
+        - The whole app / packaging
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: AI Relay version
+      description: Shown in the Ctrl+K palette footer, or `ai-relay --version` equivalent.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution and desktop
+      placeholder: "Ubuntu 24.04, GNOME 46, Wayland"
+    validations:
+      required: true
+  - type: dropdown
+    id: package
+    attributes:
+      label: Install type
+      options:
+        - .deb
+        - AppImage (with FUSE)
+        - AppImage (--appimage-extract-and-run)
+        - Built from source
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Run `ai-relay` from a terminal and paste the output.
+      render: shell

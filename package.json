@@ -1,0 +1,43 @@
+{
+  "name": "ai-relay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One window for Claude, ChatGPT and Gemini on Linux — isolated logins, instant switching.",
+  "main": "src/main/index.js",
+  "author": "Tenka2",
+  "license": "MIT",
+  "desktopName": "ai-relay.desktop",
+  "homepage": "https://github.com/Tenka2/ai-relay",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tenka2/ai-relay.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Tenka2/ai-relay/issues"
+  },
+  "keywords": [
+    "electron",
+    "linux",
+    "claude",
+    "chatgpt",
+    "gemini",
+    "ai",
+    "appimage"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test": "node --test test/",
+    "check": "node --check src/main/index.js && node --check src/main/view-manager.js && node --check src/main/services.js && node --check src/main/store.js && node --check src/main/identity.js && node --check src/preload/preload.js && node --check src/renderer/app.js",
+    "icon": "rsvg-convert -w 512 -h 512 build/icon.svg -o build/icon.png",
+    "dist": "electron-builder --linux",
+    "dist:dir": "electron-builder --dir --linux"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

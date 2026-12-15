@@ -1,0 +1,33 @@
+appId: io.github.tenka2.ai-relay
+productName: AI Relay
+copyright: Copyright © 2026 Tenka2
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - package.json
+  - src/**/*
+  - build/icon.png
+  - "!**/*.map"
+
+asar: true
+artifactName: ${name}-${version}-${arch}.${ext}
+
+linux:
+  target:
+    - AppImage
+    - deb
+  category: Network
+  icon: build/icon.png
+  maintainer: Tenka2 <tenka2@users.noreply.github.com>
+  syncDesktopName: true
+  synopsis: Fast relay between Claude, ChatGPT and Gemini
+  description: >-
+    AI Relay keeps isolated, persistent sessions for Claude, ChatGPT and Gemini
+    in one window, so you sign in once and switch between them instantly.
+  desktop:
+    entry:
+      StartupWMClass: ai-relay
+      Keywords: ai;claude;chatgpt;gemini;assistant;relay;
