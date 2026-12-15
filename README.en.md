@@ -46,6 +46,8 @@ subscriptions, chat history, voice mode and file uploads all work exactly as the
 sudo apt install ./ai-relay_*_amd64.deb
 ```
 
+Each release ships a `SHA256SUMS` file; verify downloads with `sha256sum -c SHA256SUMS`.
+
 ### AppImage
 
 ```bash
