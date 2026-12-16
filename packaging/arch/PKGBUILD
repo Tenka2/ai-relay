@@ -1,7 +1,7 @@
 # Maintainer: Tenka2 <tenka2@users.noreply.github.com>
 pkgname=ai-relay-bin
 pkgver=0.1.2
-pkgrel=1
+pkgrel=2
 pkgdesc="Claude, ChatGPT and Gemini in one window — isolated logins, instant switching"
 arch=('x86_64')
 url="https://github.com/Tenka2/ai-relay"
@@ -50,7 +50,7 @@ package() {
   cat > "$pkgdir/usr/share/applications/ai-relay.desktop" <<'EOF'
 [Desktop Entry]
 Name=AI Relay
-Exec=/opt/ai-relay/AppRun --no-sandbox %U
+Exec=/opt/ai-relay/AppRun %U
 Terminal=false
 Type=Application
 Icon=ai-relay

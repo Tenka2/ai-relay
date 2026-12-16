@@ -79,10 +79,6 @@ async function bootstrap() {
   registerIpc();
   createWindow();
 
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
-  });
-
   app.on('window-all-closed', () => app.quit());
   app.on('before-quit', () => store?.flush());
 }
@@ -290,12 +286,9 @@ function buildState() {
     })),
     activeId: viewManager?.activeId ?? null,
     nav: viewManager?.navOf(viewManager.activeId) ?? null,
-    zoom: viewManager?.zoom ?? {},
-    platform: process.platform,
     nativeFrame: NATIVE_FRAME,
     maximized: mainWindow?.isMaximized() ?? false,
     version: app.getVersion(),
-    electron: process.versions.electron,
   };
 }
 

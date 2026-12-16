@@ -74,7 +74,7 @@ packaging/arch/PKGBUILD  Arch package (ai-relay-bin) repackaging the release App
    - links to sibling subdomains and other domains open in the system browser;
    - “Continue with Google” opens an in-app popup (not an external browser);
    - microphone / clipboard / notification permissions work on the service origin and are denied for
-     any other origin.
+     any other origin; camera and pointer lock are always denied.
 3. If you touched packaging, run `npm run dist` and install the produced `.deb` or run the AppImage.
 4. When releasing, bump `pkgver` and `sha256sums` in `packaging/arch/PKGBUILD` to the AppImage's
    checksum from the new release's `SHA256SUMS`.

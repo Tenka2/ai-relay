@@ -19,3 +19,9 @@ IndexedDB/
 Service Worker/
 WebStorage/
 *.sqlite
+
+# Arch makepkg artifacts
+packaging/arch/src/
+packaging/arch/pkg/
+packaging/arch/*.pkg.tar.*
+packaging/arch/*.AppImage

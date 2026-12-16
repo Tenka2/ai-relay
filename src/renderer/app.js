@@ -130,7 +130,6 @@ const state = {
   nav: emptyNav(),
   loading: new Map(),
   activity: new Set(),
-  zoom: {},
   nativeFrame: false,
   maximized: false,
   version: '',
@@ -467,7 +466,6 @@ function handleEvent(event) {
       state.nav = event.nav || emptyNav();
       state.activity.delete(event.id);
       state.loading.set(event.id, Boolean(state.nav.loading));
-      if (typeof event.zoom === 'number') state.zoom[event.id] = event.zoom;
       updateTabs();
       updateNav();
       break;
@@ -621,7 +619,6 @@ async function init() {
   state.services = Array.isArray(initial.services) ? initial.services : [];
   state.activeId = initial.activeId || null;
   state.nav = initial.nav || emptyNav();
-  state.zoom = initial.zoom || {};
   state.nativeFrame = Boolean(initial.nativeFrame);
   state.maximized = Boolean(initial.maximized);
   state.version = initial.version || '';

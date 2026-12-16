@@ -18,7 +18,6 @@ contextBridge.exposeInMainWorld('relay', {
     }),
   setOverlay: (open) => invoke('relay:overlay', Boolean(open)),
   windowControl: (action) => invoke('relay:window', String(action)),
-  platform: process.platform,
   onEvent: (callback) => {
     const listener = (_event, payload) => {
       try {

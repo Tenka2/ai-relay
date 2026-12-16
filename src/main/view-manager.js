@@ -3,20 +3,10 @@
 const { Menu, WebContentsView, clipboard, session, shell } = require('electron');
 const { isTrustedUrl, shouldOpenInApp } = require('../shared/links');
 const { commandForInput } = require('../shared/keymap');
+const { checkPermissionAllowed, requestPermissionAllowed } = require('../shared/permissions');
 const { buildChromeUserAgent } = require('../shared/user-agent');
 const { clampZoom, zoomPercent } = require('../shared/zoom');
 const { applyChromeIdentity } = require('./identity');
-
-// Voice mode needs the microphone, chat apps use the clipboard and
-// notifications. Everything else (geolocation, MIDI, ...) stays denied.
-const ALLOWED_PERMISSIONS = new Set([
-  'clipboard-read',
-  'clipboard-sanitized-write',
-  'notifications',
-  'fullscreen',
-  'media',
-  'pointerLock',
-]);
 
 const BACKGROUND = '#0d0f13';
 
@@ -65,34 +55,22 @@ class ViewManager {
     return this.activeId ? this.byId.get(this.activeId) ?? null : null;
   }
 
-  setViewVisible(view, visible) {
-    if (typeof view.setVisible === 'function') {
-      view.setVisible(visible);
-      return;
-    }
-    // Fallback for older Electron: reparenting keeps the page alive too.
-    try {
-      if (visible) this.win.contentView.addChildView(view);
-      else this.win.contentView.removeChildView(view);
-    } catch {
-      // Already attached/detached.
-    }
-  }
-
   prepareSession(service) {
     if (this.preparedSessions.has(service.partition)) return;
     this.preparedSessions.add(service.partition);
 
     const ses = session.fromPartition(service.partition);
-    applyChromeIdentity(ses, service.userAgent || this.defaultUserAgent);
+    applyChromeIdentity(ses, this.defaultUserAgent);
 
     const hosts = service.hosts;
     const trusted = (url) => isTrustedUrl(url, hosts);
     ses.setPermissionRequestHandler((_wc, permission, callback, details) => {
-      callback(ALLOWED_PERMISSIONS.has(permission) && trusted(details?.requestingUrl));
+      callback(
+        trusted(details?.requestingUrl) && requestPermissionAllowed(permission, details),
+      );
     });
-    ses.setPermissionCheckHandler((_wc, permission, origin) =>
-      ALLOWED_PERMISSIONS.has(permission) && trusted(origin),
+    ses.setPermissionCheckHandler((_wc, permission, origin, details) =>
+      trusted(origin) && checkPermissionAllowed(permission, details),
     );
   }
 
@@ -121,7 +99,7 @@ class ViewManager {
     }
 
     this.win.contentView.addChildView(view);
-    this.setViewVisible(view, false);
+    view.setVisible(false);
     view.setBounds(this.bounds());
     this.views.set(service.id, view);
 
@@ -272,12 +250,12 @@ class ViewManager {
     template.push(
       {
         label: 'Назад',
-        enabled: this.canGoBack(wc),
+        enabled: wc.navigationHistory.canGoBack(),
         click: () => this.goBack(),
       },
       {
         label: 'Вперед',
-        enabled: this.canGoForward(wc),
+        enabled: wc.navigationHistory.canGoForward(),
         click: () => this.goForward(),
       },
       { label: 'Перезавантажити', click: () => wc.reload() },
@@ -298,24 +276,6 @@ class ViewManager {
     Menu.buildFromTemplate(template).popup({ window: this.win });
   }
 
-  canGoBack(wc) {
-    try {
-      if (wc.navigationHistory) return wc.navigationHistory.canGoBack();
-      return wc.canGoBack();
-    } catch {
-      return false;
-    }
-  }
-
-  canGoForward(wc) {
-    try {
-      if (wc.navigationHistory) return wc.navigationHistory.canGoForward();
-      return wc.canGoForward();
-    } catch {
-      return false;
-    }
-  }
-
   navOf(id) {
     const view = this.views.get(id);
     if (!view) {
@@ -331,8 +291,8 @@ class ViewManager {
     return {
       url: wc.getURL(),
       title: wc.getTitle(),
-      canGoBack: this.canGoBack(wc),
-      canGoForward: this.canGoForward(wc),
+      canGoBack: wc.navigationHistory.canGoBack(),
+      canGoForward: wc.navigationHistory.canGoForward(),
       loading: wc.isLoading(),
     };
   }
@@ -351,23 +311,18 @@ class ViewManager {
 
     if (changed && this.activeId) {
       const previous = this.views.get(this.activeId);
-      if (previous) this.setViewVisible(previous, false);
+      if (previous) previous.setVisible(false);
     }
 
     this.activeId = id;
     view.setBounds(this.bounds());
-    this.setViewVisible(view, !this.overlayOpen);
+    view.setVisible(!this.overlayOpen);
 
     if (focus && !this.overlayOpen) view.webContents.focus();
 
     if (changed) {
       this.store.set('lastService', id);
-      this.send({
-        type: 'active',
-        id,
-        nav: this.navOf(id),
-        zoom: clampZoom(this.zoom[id] ?? 0),
-      });
+      this.send({ type: 'active', id, nav: this.navOf(id) });
     }
     this.send({ type: 'activity', id, active: false });
     return true;
@@ -411,7 +366,7 @@ class ViewManager {
   setOverlay(open) {
     this.overlayOpen = Boolean(open);
     const view = this.activeView();
-    if (view) this.setViewVisible(view, !this.overlayOpen);
+    if (view) view.setVisible(!this.overlayOpen);
     if (!this.overlayOpen && view) view.webContents.focus();
   }
 
