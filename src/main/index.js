@@ -23,8 +23,12 @@ const IS_DEV = process.argv.includes('--dev');
 const PROJECT_URL = 'https://github.com/Tenka2/ai-relay';
 const WINDOW_DEFAULTS = { width: 1280, height: 860 };
 
-// Keep the config directory predictable: ~/.config/ai-relay.
+// Keep the config directory predictable: ~/.config/ai-relay on Linux,
+// %APPDATA%\ai-relay on Windows.
 app.setName('ai-relay');
+if (process.platform === 'win32') {
+  app.setAppUserModelId('io.github.tenka2.ai-relay');
+}
 
 let mainWindow = null;
 let viewManager = null;

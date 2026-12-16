@@ -29,8 +29,9 @@ Useful scripts:
 | `npm test` | Unit tests (`node:test`), no Electron needed |
 | `npm run check` | Syntax check of main / preload / renderer files |
 | `npm run icon` | Regenerate `build/icon.png` from `build/icon.svg` |
-| `npm run dist` | Build AppImage and `.deb` into `dist/` |
-| `npm run dist:dir` | Unpacked build for quick manual testing |
+| `npm run dist` | Build Linux AppImage and `.deb` into `dist/` |
+| `npm run dist:win` | Build Windows NSIS installer into `dist/` (run on Windows) |
+| `npm run dist:dir` | Unpacked Linux build for quick manual testing |
 
 ## Project layout
 
@@ -45,6 +46,7 @@ src/renderer/             tabs, toolbar, command palette (vanilla JS + CSS)
 src/shared/               pure helpers used by main, preload and tests
 test/                     node:test suites for src/shared
 scripts/check-sessions.sh git guard: refuses tracked cookies / session profiles
+electron-builder.yml     Linux (AppImage, deb) and Windows (NSIS) packaging config
 packaging/arch/PKGBUILD  Arch package (ai-relay-bin) repackaging the release AppImage
 ```
 
@@ -75,7 +77,8 @@ packaging/arch/PKGBUILD  Arch package (ai-relay-bin) repackaging the release App
    - “Continue with Google” opens an in-app popup (not an external browser);
    - microphone / clipboard / notification permissions work on the service origin and are denied for
      any other origin; camera and pointer lock are always denied.
-3. If you touched packaging, run `npm run dist` and install the produced `.deb` or run the AppImage.
+3. If you touched packaging, run `npm run dist` and install the produced `.deb` or run the AppImage;
+   on Windows also run `npm run dist:win` and check the installer.
 4. When releasing, bump `pkgver` and `sha256sums` in `packaging/arch/PKGBUILD` to the AppImage's
    checksum from the new release's `SHA256SUMS`.
 
@@ -92,4 +95,5 @@ packaging/arch/PKGBUILD  Arch package (ai-relay-bin) repackaging the release App
 
 1. Bump `version` in `package.json`.
 2. Commit and tag: `git tag v0.1.0 && git push --tags`.
-3. The `Release` workflow builds AppImage + `.deb`, writes `SHA256SUMS` and publishes a GitHub release.
+3. The `Release` workflow builds the Linux AppImage + `.deb` and the Windows NSIS installer, writes
+   `SHA256SUMS` and publishes a GitHub release.

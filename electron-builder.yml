@@ -31,3 +31,17 @@ linux:
     entry:
       StartupWMClass: ai-relay
       Keywords: ai;claude;chatgpt;gemini;assistant;relay;
+
+win:
+  target:
+    - nsis
+  icon: build/icon.ico
+  artifactName: ${name}-${version}-setup-${arch}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: AI Relay

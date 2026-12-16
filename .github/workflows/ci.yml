@@ -25,7 +25,7 @@ jobs:
       - run: npm run check
       - run: npm test
 
-  build:
+  build-linux:
     name: Linux packages
     needs: test
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
@@ -44,4 +44,23 @@ jobs:
           path: |
             dist/*.AppImage
             dist/*.deb
+          if-no-files-found: error
+
+  build-windows:
+    name: Windows installer
+    needs: test
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx electron-builder --win nsis --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ai-relay-windows-x64
+          path: dist/*.exe
           if-no-files-found: error

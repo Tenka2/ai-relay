@@ -28,3 +28,9 @@ test('client hints advertise Google Chrome, not Electron', () => {
   assert.equal(hints['sec-ch-ua-mobile'], '?0');
   assert.equal(hints['sec-ch-ua-platform'], '"Linux"');
 });
+
+test('Windows user agent gets matching client hints', () => {
+  const ua = buildChromeUserAgent('142.0.7444.59', 'Windows NT 10.0; Win64; x64');
+  assert.match(ua, /^Mozilla\/5\.0 \(Windows NT 10\.0; Win64; x64\)/);
+  assert.equal(buildClientHints(ua)['sec-ch-ua-platform'], '"Windows"');
+});
