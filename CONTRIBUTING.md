@@ -45,6 +45,7 @@ src/renderer/             tabs, toolbar, command palette (vanilla JS + CSS)
 src/shared/               pure helpers used by main, preload and tests
 test/                     node:test suites for src/shared
 scripts/check-sessions.sh git guard: refuses tracked cookies / session profiles
+packaging/arch/PKGBUILD  Arch package (ai-relay-bin) repackaging the release AppImage
 ```
 
 ## Rules of the road
@@ -75,6 +76,8 @@ scripts/check-sessions.sh git guard: refuses tracked cookies / session profiles
    - microphone / clipboard / notification permissions work on the service origin and are denied for
      any other origin.
 3. If you touched packaging, run `npm run dist` and install the produced `.deb` or run the AppImage.
+4. When releasing, bump `pkgver` and `sha256sums` in `packaging/arch/PKGBUILD` to the AppImage's
+   checksum from the new release's `SHA256SUMS`.
 
 ## Commits and pull requests
 

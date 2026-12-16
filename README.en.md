@@ -36,7 +36,7 @@ subscriptions, chat history, voice mode and file uploads all work exactly as the
 - **Custom services** via `services.json` (Perplexity, Copilot, Mistral, anything web-based).
 - **CLI:** `ai-relay claude`, `ai-relay chatgpt`, `ai-relay gemini`.
 - **No telemetry**, no own servers, no data collection.
-- **Packages:** AppImage and `.deb`, built in GitHub Actions.
+- **Packages:** AppImage, `.deb` and an Arch PKGBUILD, built in GitHub Actions.
 
 ## Install
 
@@ -57,6 +57,19 @@ chmod +x ai-relay-*-x86_64.AppImage
 
 On Ubuntu 24.04+ install FUSE (`sudo apt install libfuse2t64`) or run with
 `--appimage-extract-and-run`.
+
+### Arch Linux (PKGBUILD)
+
+The repository ships `packaging/arch/PKGBUILD` (package `ai-relay-bin`). It repackages the official
+release AppImage, so FUSE is not required. You need `base-devel` and `git`:
+
+```bash
+git clone https://github.com/Tenka2/ai-relay.git
+cd ai-relay/packaging/arch
+makepkg -si
+```
+
+After installation AI Relay appears in the application menu and `ai-relay` is available in the shell.
 
 ### From source
 

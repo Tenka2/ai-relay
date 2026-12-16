@@ -1,0 +1,62 @@
+# Maintainer: Tenka2 <tenka2@users.noreply.github.com>
+pkgname=ai-relay-bin
+pkgver=0.1.2
+pkgrel=1
+pkgdesc="Claude, ChatGPT and Gemini in one window — isolated logins, instant switching"
+arch=('x86_64')
+url="https://github.com/Tenka2/ai-relay"
+license=('MIT')
+depends=(
+  'alsa-lib'
+  'at-spi2-core'
+  'cups'
+  'gtk3'
+  'libdrm'
+  'libnotify'
+  'libxcomposite'
+  'libxdamage'
+  'libxkbcommon'
+  'libxrandr'
+  'libxss'
+  'libxtst'
+  'mesa'
+  'nss'
+  'xdg-utils'
+)
+provides=('ai-relay')
+conflicts=('ai-relay')
+source=("https://github.com/Tenka2/ai-relay/releases/download/v${pkgver}/ai-relay-${pkgver}-x86_64.AppImage")
+noextract=("ai-relay-${pkgver}-x86_64.AppImage")
+sha256sums=('25d7a79945ed849a42b7fccf591b294e5d6e217297b07bc3cd27a41a623299a5')
+options=(!strip !debug)
+
+package() {
+  local appdir="$pkgdir/opt/ai-relay"
+  local appimage="$srcdir/ai-relay-${pkgver}-x86_64.AppImage"
+
+  # The AppImage is repackaged instead of mounted so FUSE is not required.
+  chmod +x "$appimage"
+  (cd "$srcdir" && "$appimage" --appimage-extract >/dev/null)
+
+  install -d "$appdir" \
+    "$pkgdir/usr/bin" \
+    "$pkgdir/usr/share/applications" \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps"
+  cp -a "$srcdir/squashfs-root/." "$appdir/"
+  ln -s /opt/ai-relay/AppRun "$pkgdir/usr/bin/ai-relay"
+  install -Dm644 "$srcdir/squashfs-root/ai-relay.png" \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/ai-relay.png"
+
+  cat > "$pkgdir/usr/share/applications/ai-relay.desktop" <<'EOF'
+[Desktop Entry]
+Name=AI Relay
+Exec=/opt/ai-relay/AppRun --no-sandbox %U
+Terminal=false
+Type=Application
+Icon=ai-relay
+StartupWMClass=ai-relay
+Keywords=ai;claude;chatgpt;gemini;assistant;relay;
+Comment=AI Relay keeps isolated, persistent sessions for Claude, ChatGPT and Gemini in one window, so you sign in once and switch between them instantly.
+Categories=Network;
+EOF
+}

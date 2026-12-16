@@ -39,7 +39,7 @@ Gemini — без перелогінів, загублених чернеток 
 - **Свої сервіси.** Perplexity, Copilot, Mistral чи будь-що інше — через `services.json`.
 - **CLI-запуск:** `ai-relay claude`, `ai-relay chatgpt`, `ai-relay gemini`.
 - **Без телеметрії.** Жодних власних серверів, аналітики чи збору даних.
-- **Готові пакети:** AppImage і `.deb`, збірка в GitHub Actions.
+- **Готові пакети:** AppImage, `.deb` і PKGBUILD для Arch, збірка в GitHub Actions.
 
 ## Встановлення
 
@@ -78,6 +78,19 @@ sudo apt install libfuse2t64
 ```bash
 ./ai-relay-*-x86_64.AppImage --appimage-extract-and-run
 ```
+
+### Arch Linux (PKGBUILD)
+
+У репозиторії є `packaging/arch/PKGBUILD` (пакет `ai-relay-bin`): він розпаковує офіційний AppImage
+зі сторінки релізів, тому FUSE не потрібен. Потрібні `base-devel` і `git`:
+
+```bash
+git clone https://github.com/Tenka2/ai-relay.git
+cd ai-relay/packaging/arch
+makepkg -si
+```
+
+Після встановлення застосунок з'явиться в меню, а команда `ai-relay` — у терміналі.
 
 ### З вихідників
 
