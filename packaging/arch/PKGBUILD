@@ -1,7 +1,7 @@
 # Maintainer: Tenka2 <tenka2@users.noreply.github.com>
 pkgname=ai-relay-bin
 pkgver=0.1.3
-pkgrel=2
+pkgrel=3
 pkgdesc="Claude, ChatGPT and Gemini in one window — isolated logins, instant switching"
 arch=('x86_64')
 url="https://github.com/Tenka2/ai-relay"
@@ -43,6 +43,9 @@ package() {
     "$pkgdir/usr/share/applications" \
     "$pkgdir/usr/share/icons/hicolor/512x512/apps"
   cp -a "$srcdir/squashfs-root/." "$appdir/"
+  # AppImage extraction creates directories with mode 700; make the
+  # installed tree readable/traversable for normal users.
+  chmod -R a+rX "$appdir/"
   ln -s /opt/ai-relay/AppRun "$pkgdir/usr/bin/ai-relay"
   install -Dm644 "$srcdir/squashfs-root/ai-relay.png" \
     "$pkgdir/usr/share/icons/hicolor/512x512/apps/ai-relay.png"
