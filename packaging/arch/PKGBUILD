@@ -1,7 +1,7 @@
 # Maintainer: Tenka2 <tenka2@users.noreply.github.com>
 pkgname=ai-relay-bin
 pkgver=0.1.3
-pkgrel=1
+pkgrel=2
 pkgdesc="Claude, ChatGPT and Gemini in one window — isolated logins, instant switching"
 arch=('x86_64')
 url="https://github.com/Tenka2/ai-relay"
@@ -9,8 +9,8 @@ license=('MIT')
 depends=(
   'alsa-lib'
   'at-spi2-core'
-  'cups'
   'gtk3'
+  'libcups'
   'libdrm'
   'libnotify'
   'libxcomposite'
