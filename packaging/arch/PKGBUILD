@@ -1,7 +1,7 @@
 # Maintainer: Tenka2 <tenka2@users.noreply.github.com>
 pkgname=ai-relay-bin
-pkgver=0.1.2
-pkgrel=2
+pkgver=0.1.3
+pkgrel=1
 pkgdesc="Claude, ChatGPT and Gemini in one window — isolated logins, instant switching"
 arch=('x86_64')
 url="https://github.com/Tenka2/ai-relay"
@@ -27,7 +27,7 @@ provides=('ai-relay')
 conflicts=('ai-relay')
 source=("https://github.com/Tenka2/ai-relay/releases/download/v${pkgver}/ai-relay-${pkgver}-x86_64.AppImage")
 noextract=("ai-relay-${pkgver}-x86_64.AppImage")
-sha256sums=('25d7a79945ed849a42b7fccf591b294e5d6e217297b07bc3cd27a41a623299a5')
+sha256sums=('061b30df654b00626cc303ab539d3bf9c367ecc34e0ea1cc58fa1e2d0028c040')
 options=(!strip !debug)
 
 package() {
