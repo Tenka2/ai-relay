@@ -19,31 +19,6 @@ const AUTH_HOSTS = [
   'challenges.cloudflare.com',
 ];
 
-// Minimal list of multi-label public suffixes that matter for the services
-// we ship; prevents `evil.co.uk` from matching `good.co.uk`.
-const MULTI_LABEL_SUFFIXES = new Set([
-  'co.uk',
-  'org.uk',
-  'ac.uk',
-  'com.au',
-  'net.au',
-  'org.au',
-  'co.jp',
-  'co.nz',
-  'co.za',
-  'co.in',
-  'co.kr',
-  'com.br',
-  'com.mx',
-  'com.ar',
-  'com.tr',
-  'com.sg',
-  'com.hk',
-  'com.tw',
-  'com.cn',
-  'com.pl',
-]);
-
 /**
  * @param {string} value
  * @returns {URL | null} parsed URL for http(s) only
@@ -60,25 +35,43 @@ function parseHttpUrl(value) {
 }
 
 /**
+ * Exact host or subdomain match against an allow-list. No registrable-domain
+ * fallback: `sites.google.com` must not match `gemini.google.com`.
  * @param {string} hostname
- * @returns {string} registrable-ish domain, e.g. `chat.openai.com` -> `openai.com`
+ * @param {string[]} hosts
  */
-function baseDomain(hostname) {
+function hostMatches(hostname, hosts) {
   const host = String(hostname || '').toLowerCase().replace(/\.$/, '');
-  if (!host || host.startsWith('[') || /^\d+\.\d+\.\d+\.\d+$/.test(host)) {
-    return host;
-  }
-  const labels = host.split('.');
-  if (labels.length <= 2) return host;
-  const lastTwo = labels.slice(-2).join('.');
-  if (MULTI_LABEL_SUFFIXES.has(lastTwo)) return labels.slice(-3).join('.');
-  return lastTwo;
+  if (!host) return false;
+  const list = Array.isArray(hosts) ? hosts : [];
+  return list.some((candidate) => {
+    const expected = String(candidate || '').toLowerCase().replace(/\.$/, '');
+    if (!expected) return false;
+    return host === expected || host.endsWith(`.${expected}`);
+  });
 }
 
 /** @param {string} hostname */
 function isAuthHost(hostname) {
-  const host = String(hostname || '').toLowerCase();
+  const host = String(hostname || '').toLowerCase().replace(/\.$/, '');
   return AUTH_HOSTS.some((auth) => host === auth || host.endsWith(`.${auth}`));
+}
+
+/**
+ * True only for https URLs on one of the service's own hosts. Used for
+ * permission grants, so http and foreign hosts are always rejected.
+ * @param {string} value
+ * @param {string[]} hosts
+ * @returns {boolean}
+ */
+function isTrustedUrl(value, hosts) {
+  try {
+    const url = new URL(String(value));
+    if (url.protocol !== 'https:') return false;
+    return hostMatches(url.hostname, hosts);
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -91,19 +84,14 @@ function shouldOpenInApp(url, service) {
   if (!parsed) return false;
   const host = parsed.hostname.toLowerCase();
   if (isAuthHost(host)) return true;
-  const hosts = Array.isArray(service?.hosts) ? service.hosts : [];
-  return hosts.some((candidate) => {
-    const expected = String(candidate || '').toLowerCase();
-    if (!expected) return false;
-    if (host === expected || host.endsWith(`.${expected}`)) return true;
-    return baseDomain(host) === baseDomain(expected);
-  });
+  return hostMatches(host, service?.hosts);
 }
 
 module.exports = {
   AUTH_HOSTS,
-  baseDomain,
+  hostMatches,
   isAuthHost,
+  isTrustedUrl,
   parseHttpUrl,
   shouldOpenInApp,
 };

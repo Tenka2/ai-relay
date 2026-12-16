@@ -18,6 +18,10 @@ If Electron's binary is missing after `npm ci` (npm 12+ blocks install scripts b
 node node_modules/electron/install.js
 ```
 
+`npm audit` may report advisories in Electron's packaging/build tooling (electron-builder, appimagetool,
+etc.). Those packages are only used at build time and are not part of the shipped app or its runtime
+dependencies.
+
 Useful scripts:
 
 | Command | What it does |
@@ -66,8 +70,10 @@ scripts/check-sessions.sh git guard: refuses tracked cookies / session profiles
 2. `npm start`, then verify:
    - all three services load and keep their sessions after switching;
    - `Ctrl+1/2/3`, `Ctrl+Tab`, `Ctrl+K`, zoom and reload work while a page has focus;
-   - links to other domains open in the system browser;
-   - “Continue with Google” opens an in-app popup (not an external browser).
+   - links to sibling subdomains and other domains open in the system browser;
+   - “Continue with Google” opens an in-app popup (not an external browser);
+   - microphone / clipboard / notification permissions work on the service origin and are denied for
+     any other origin.
 3. If you touched packaging, run `npm run dist` and install the produced `.deb` or run the AppImage.
 
 ## Commits and pull requests

@@ -4,14 +4,16 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const {
-  baseDomain,
+  hostMatches,
   isAuthHost,
+  isTrustedUrl,
   parseHttpUrl,
   shouldOpenInApp,
 } = require('../src/shared/links');
 
 const chatgpt = { hosts: ['chatgpt.com', 'chat.openai.com'] };
 const claude = { hosts: ['claude.ai'] };
+const gemini = { hosts: ['gemini.google.com'] };
 
 test('parseHttpUrl accepts only http(s)', () => {
   assert.ok(parseHttpUrl('https://claude.ai/new'));
@@ -21,13 +23,25 @@ test('parseHttpUrl accepts only http(s)', () => {
   assert.equal(parseHttpUrl('not a url'), null);
 });
 
-test('baseDomain keeps registrable domains together', () => {
-  assert.equal(baseDomain('www.chatgpt.com'), 'chatgpt.com');
-  assert.equal(baseDomain('chat.openai.com'), 'openai.com');
-  assert.equal(baseDomain('a.b.co.uk'), 'b.co.uk');
-  assert.equal(baseDomain('foo.co.uk'), 'foo.co.uk');
-  assert.equal(baseDomain('localhost'), 'localhost');
-  assert.equal(baseDomain('127.0.0.1'), '127.0.0.1');
+test('hostMatches allows exact hosts and subdomains only', () => {
+  assert.equal(hostMatches('gemini.google.com', ['gemini.google.com']), true);
+  assert.equal(hostMatches('www.gemini.google.com', ['gemini.google.com']), true);
+  assert.equal(hostMatches('gemini.google.com.', ['gemini.google.com']), true);
+  assert.equal(hostMatches('sites.google.com', ['gemini.google.com']), false);
+  assert.equal(hostMatches('evilgemini.google.com', ['gemini.google.com']), false);
+  assert.equal(hostMatches('gemini.google.com.evil.com', ['gemini.google.com']), false);
+  assert.equal(hostMatches('claude.ai', undefined), false);
+});
+
+test('isTrustedUrl requires https on one of the service hosts', () => {
+  assert.equal(isTrustedUrl('https://gemini.google.com/app', gemini.hosts), true);
+  assert.equal(isTrustedUrl('https://www.gemini.google.com/', gemini.hosts), true);
+  assert.equal(isTrustedUrl('http://gemini.google.com/', gemini.hosts), false);
+  assert.equal(isTrustedUrl('https://sites.google.com/view/evil', gemini.hosts), false);
+  assert.equal(isTrustedUrl('https://gemini.google.com.evil.com/', gemini.hosts), false);
+  assert.equal(isTrustedUrl('javascript:alert(1)', gemini.hosts), false);
+  assert.equal(isTrustedUrl(undefined, gemini.hosts), false);
+  assert.equal(isTrustedUrl('https://claude.ai/', undefined), false);
 });
 
 test('same-site and subdomain links stay in-app', () => {
@@ -54,4 +68,10 @@ test('lookalike domains cannot escape to the system browser decision', () => {
   assert.equal(shouldOpenInApp('https://claude.ai.evil.com/', claude), false);
   assert.equal(shouldOpenInApp('https://evil-chatgpt.com/', chatgpt), false);
   assert.equal(shouldOpenInApp('https://chatgpt.com.evil.com/', chatgpt), false);
+});
+
+test('Google sibling subdomains do not open in-app for Gemini', () => {
+  assert.equal(shouldOpenInApp('https://sites.google.com/view/evil', gemini), false);
+  assert.equal(shouldOpenInApp('https://gemini.google.com/app', gemini), true);
+  assert.equal(shouldOpenInApp('https://accounts.google.com/o/oauth2/v2/auth', gemini), true);
 });

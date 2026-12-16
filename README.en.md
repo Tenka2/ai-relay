@@ -97,10 +97,15 @@ Build packages with `npm run dist` (AppImage + `.deb` in `dist/`).
   `npm run check:sessions` (also run in CI and before every release) fails if `Cookies`,
   `Partitions/` or other session data gets tracked by git.
 - Permissions: `~/.config/ai-relay` is `700`, `config.json` / `services.json` are `600`.
+- **Permissions are scoped to the service's own hosts.** Microphone, camera, clipboard, notifications,
+  fullscreen and pointer lock are granted only to `https:` pages whose hostname equals or is a
+  subdomain of one of that service's `hosts`. A foreign page inside the app gets nothing.
 - `Ctrl+K` → “Log out (clear session)” wipes cookies, localStorage and cache for one service only.
   Full reset: delete `~/.config/ai-relay/`.
 - Traffic goes directly to Anthropic, OpenAI and Google; AI Relay has no backend and no analytics.
 - Remote pages run sandboxed with `contextIsolation`, without Node.js integration.
+- Link policy: only the service's own hosts/subdomains and a small OAuth allow-list open in-app;
+  sibling subdomains (e.g. `sites.google.com` for Gemini) and everything else go to the system browser.
 
 If Google shows “This browser or app may not be secure”, update to the latest release, try an
 email/magic-link flow where available, and open an issue with your distro and app version.

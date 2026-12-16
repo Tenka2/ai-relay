@@ -1,7 +1,7 @@
 'use strict';
 
 const { Menu, WebContentsView, clipboard, session, shell } = require('electron');
-const { shouldOpenInApp } = require('../shared/links');
+const { isTrustedUrl, shouldOpenInApp } = require('../shared/links');
 const { commandForInput } = require('../shared/keymap');
 const { buildChromeUserAgent } = require('../shared/user-agent');
 const { clampZoom, zoomPercent } = require('../shared/zoom');
@@ -85,9 +85,15 @@ class ViewManager {
 
     const ses = session.fromPartition(service.partition);
     applyChromeIdentity(ses, service.userAgent || this.defaultUserAgent);
-    ses.setPermissionRequestHandler((_webContents, permission, callback) => {
-      callback(ALLOWED_PERMISSIONS.has(permission));
+
+    const hosts = service.hosts;
+    const trusted = (url) => isTrustedUrl(url, hosts);
+    ses.setPermissionRequestHandler((_wc, permission, callback, details) => {
+      callback(ALLOWED_PERMISSIONS.has(permission) && trusted(details?.requestingUrl));
     });
+    ses.setPermissionCheckHandler((_wc, permission, origin) =>
+      ALLOWED_PERMISSIONS.has(permission) && trusted(origin),
+    );
   }
 
   getOrCreate(service) {
