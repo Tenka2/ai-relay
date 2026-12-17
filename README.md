@@ -4,94 +4,89 @@
 
 # AI Relay
 
-**Claude, ChatGPT і Gemini в одному вікні — з миттєвим перемиканням.**
+**Claude, ChatGPT and Gemini in one window — switch instantly.**
 
 [![CI](https://github.com/Tenka2/ai-relay/actions/workflows/ci.yml/badge.svg)](https://github.com/Tenka2/ai-relay/actions/workflows/ci.yml)
 [![Release](https://github.com/Tenka2/ai-relay/actions/workflows/release.yml/badge.svg)](https://github.com/Tenka2/ai-relay/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[English version](README.en.md)
+[Українською](README.uk.md)
 
 </div>
 
 ![AI Relay](docs/screenshot.jpg)
 
-**AI Relay** — це десктопний «ретранслятор» для Linux і Windows: три AI-сервіси в одному вікні, кожен зі своєю
-незалежною сесією. Ви входите в акаунт один раз, а далі миттєво перемикаєтесь між Claude, ChatGPT і
-Gemini — без перелогінів, загублених чернеток і десятка вкладок у браузері.
+**AI Relay** is a desktop relay for Linux and Windows: three AI chat sites in one window, each with its
+own isolated, persistent session. Sign in once, then jump between Claude, ChatGPT and Gemini without
+re-authenticating, losing drafts or keeping a dozen browser tabs open.
 
-Це **не** проксі, не API-клієнт і не менеджер токенів. Всередині — справжній Chromium, який відкриває
-справжні сайти. Тому працюють підписки, історія чатів, голосовий режим, завантаження файлів і всі
-фічі вебверсій, які ви звикли бачити в браузері.
+It is **not** a proxy, an API client or a token manager. Real Chromium loads the real websites, so
+subscriptions, chat history, voice mode, file uploads and every web feature work exactly as they do
+in a browser.
 
-> Статус: рання альфа (0.1.x). Основна мета — стабільні логіни та швидке перемикання на Linux і Windows.
+> Status: early alpha (0.1.x). The main goal is reliable logins and fast switching on Linux and
+> Windows.
 
-## Можливості
+## Features
 
-- **Ізольовані сесії.** У кожного сервісу власний persistent-профіль: cookies, localStorage і кеш не
-  змішуються. Вихід з одного акаунта не зачіпає інші.
-- **Миттєве перемикання.** Сторінки не перезавантажуються при переключенні: зберігаються скрол,
-  чернетки й навіть стрімінг відповідей у фоні.
-- **Командна палітра** `Ctrl+K`: сервіси, навігація, масштаб, вихід з акаунта, DevTools.
-- **Гарячі клавіші** `Ctrl+1…9`, `Ctrl+Tab`, `Alt+←/→`, `Ctrl+R`, `Ctrl+±`, `Ctrl+0`.
-- **Безпечні посилання.** Чужі сайти відкриваються в системному браузері, а OAuth-попапи
-  (Google, Apple тощо) — всередині застосунку, у тій самій сесії.
-- **Свої сервіси.** Perplexity, Copilot, Mistral чи будь-що інше — через `services.json`.
-- **CLI-запуск (Linux-пакети):** `ai-relay claude`, `ai-relay chatgpt`, `ai-relay gemini`.
-- **Без телеметрії.** Жодних власних серверів, аналітики чи збору даних.
-- **Готові пакети:** AppImage, `.deb` і PKGBUILD для Arch на Linux; інсталятор NSIS на Windows —
-  усе збирається в GitHub Actions.
+- **Isolated sessions.** Every service has its own persistent profile (`persist:ai-relay-<id>`);
+  cookies, localStorage and cache never mix. Logging out of one account does not touch the others.
+- **Instant switching.** Pages are never reloaded when you switch tabs: scroll position, drafts and
+  even streaming replies survive in the background.
+- **Command palette** on `Ctrl+K` for services, navigation, zoom, language, logout and DevTools.
+- **Titlebar zoom controls:** `− 100% +` lets you zoom the active page in, out or reset it with a
+  click.
+- **English / Ukrainian interface:** English by default, with an `EN / UK` switch in the titlebar
+  (or via the command palette). The choice is saved.
+- **Keyboard shortcuts:** `Ctrl+1…9`, `Ctrl+Tab`, `Alt+←/→`, `Ctrl+R`, `Ctrl+±`, `Ctrl+0`.
+- **Safe links.** Third-party links go to your system browser; OAuth popups (Google, Apple, …) open
+  in-app with the same session.
+- **Custom services** via `services.json` (Perplexity, Copilot, Mistral, anything web-based).
+- **CLI (Linux packages):** `ai-relay claude`, `ai-relay chatgpt`, `ai-relay gemini`.
+- **No telemetry**, no own servers, no data collection.
+- **Packages:** AppImage, `.deb` and Arch PKGBUILD on Linux; NSIS installer on Windows — built in
+  GitHub Actions.
 
-## Встановлення
+## Install
 
-### .deb (рекомендовано для Ubuntu / Debian / Mint)
+### Debian / Ubuntu / Mint (recommended)
 
-Завантажте `.deb` зі [сторінки релізів](https://github.com/Tenka2/ai-relay/releases) і встановіть:
+Download the `.deb` from the [Releases page](https://github.com/Tenka2/ai-relay/releases) and install:
 
 ```bash
 sudo apt install ./ai-relay_*_amd64.deb
 ```
 
-`apt` сам підтягне залежності. Після цього застосунок з'явиться в меню, а команда `ai-relay` — у
-терміналі.
+`apt` pulls in the dependencies. After installation AI Relay appears in the application menu and
+`ai-relay` is available in the shell.
 
-У кожному релізі також є `SHA256SUMS`. Перевірити завантажені файли можна так:
+Each release also ships a `SHA256SUMS` file. Verify downloaded files with:
 
 ```bash
 sha256sum -c SHA256SUMS
 ```
 
-### AppImage (будь-який дистрибутив)
+### AppImage
 
 ```bash
 chmod +x ai-relay-*-x86_64.AppImage
 ./ai-relay-*-x86_64.AppImage
 ```
 
-На Ubuntu 24.04+ для AppImage може знадобитися FUSE:
+On Ubuntu 24.04+ install FUSE (`sudo apt install libfuse2t64`) or run with
+`--appimage-extract-and-run`.
 
-```bash
-sudo apt install libfuse2t64
-```
+### Windows (installer)
 
-Якщо FUSE встановити не можна, запускайте так:
-
-```bash
-./ai-relay-*-x86_64.AppImage --appimage-extract-and-run
-```
-
-### Windows (інсталятор)
-
-Завантажте `ai-relay-*-setup-x64.exe` зі
-[сторінки релізів](https://github.com/Tenka2/ai-relay/releases) і запустіть. Інсталятор дає вибрати
-теку встановлення та створює ярлики в меню «Пуск» і на робочому столі. Інсталятор поки без
-цифрового підпису, тож Windows SmartScreen може попереджати — натисніть **Докладніше → Усе одно
-запустити**.
+Download `ai-relay-*-setup-x64.exe` from the
+[Releases page](https://github.com/Tenka2/ai-relay/releases) and run it. The installer lets you pick
+the installation directory and creates Start Menu and desktop shortcuts. The installer is currently
+unsigned, so Windows SmartScreen may warn — choose **More info → Run anyway**.
 
 ### Arch Linux (PKGBUILD)
 
-У репозиторії є `packaging/arch/PKGBUILD` (пакет `ai-relay-bin`): він розпаковує офіційний AppImage
-зі сторінки релізів, тому FUSE не потрібен. Потрібні `base-devel` і `git`:
+The repository ships `packaging/arch/PKGBUILD` (package `ai-relay-bin`). It repackages the official
+release AppImage, so FUSE is not required. You need `base-devel` and `git`:
 
 ```bash
 git clone https://github.com/Tenka2/ai-relay.git
@@ -99,11 +94,11 @@ cd ai-relay/packaging/arch
 makepkg -si
 ```
 
-Після встановлення застосунок з'явиться в меню, а команда `ai-relay` — у терміналі. Пісочниця
-Chromium не вимикається: `AppRun` додає `--no-sandbox` лише тоді, коли ядро не підтримує user
-namespaces.
+After installation AI Relay appears in the application menu and `ai-relay` is available in the shell.
+The Chromium sandbox stays enabled: `AppRun` only adds `--no-sandbox` when the kernel does not support
+user namespaces.
 
-### З вихідників
+### From source
 
 ```bash
 git clone https://github.com/Tenka2/ai-relay.git
@@ -112,76 +107,74 @@ npm ci
 npm start
 ```
 
-Потрібні Node.js 20+ і npm. Якщо після `npm ci` Electron не запускається (нові версії npm блокують
-install-скрипти), виконайте:
+Node.js 20+ is required. If the Electron binary was not downloaded (newer npm versions block install
+scripts), run `node node_modules/electron/install.js`.
+
+Build packages:
 
 ```bash
-node node_modules/electron/install.js
+npm run dist        # Linux: AppImage + .deb in dist/
+npm run dist:win    # Windows: NSIS installer in dist/ (run on Windows)
+npm run dist:dir    # unpacked build for a quick check
 ```
 
-Збірка пакетів:
+## Usage
 
-```bash
-npm run dist        # Linux: AppImage + .deb у dist/
-npm run dist:win    # Windows: інсталятор NSIS у dist/ (запускати на Windows)
-npm run dist:dir    # розпакована збірка для швидкої перевірки
-```
+1. Start AI Relay — Claude opens first.
+2. Sign in normally (Google / Apple / email).
+3. Switch to ChatGPT (`Ctrl+2`) and Gemini (`Ctrl+3`) and sign in there too.
+4. Switch freely; sessions stay alive until you quit the app.
 
-## Як користуватися
+### Keyboard shortcuts
 
-1. Запустіть AI Relay — відкриється Claude.
-2. Увійдіть у свій акаунт (звичайна сторінка входу, включно з «Continue with Google»).
-3. Перемкніться на ChatGPT (`Ctrl+2`) і Gemini (`Ctrl+3`) та увійдіть там.
-4. Далі перемикайтеся як завгодно швидко — сесії залишаються живими до перезапуску застосунку.
-
-### Гарячі клавіші
-
-| Комбінація | Дія |
+| Shortcut | Action |
 | --- | --- |
-| `Ctrl+1` … `Ctrl+9` | Перейти до сервісу за номером |
-| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Наступний / попередній сервіс |
-| `Ctrl+K` | Командна палітра |
-| `Ctrl+R` / `Ctrl+Shift+R` | Перезавантажити / без кешу |
-| `Alt+←` / `Alt+→` | Назад / вперед в історії сторінки |
-| `Ctrl+=` / `Ctrl+-` / `Ctrl+0` | Збільшити / зменшити / скинути масштаб |
-| `Ctrl+Shift+I` або `F12` | Інструменти розробника |
+| `Ctrl+1` … `Ctrl+9` | Jump to a service |
+| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next / previous service |
+| `Ctrl+K` | Command palette |
+| `Ctrl+R` / `Ctrl+Shift+R` | Reload / hard reload |
+| `Alt+←` / `Alt+→` | Back / forward |
+| `Ctrl+=` / `Ctrl+-` / `Ctrl+0` | Zoom in / out / reset |
+| `Ctrl+Shift+I` or `F12` | DevTools |
 
-## Акаунти, сесії та приватність
+## Accounts, sessions and privacy
 
-- Усі дані сесій зберігаються локально: `~/.config/ai-relay/` на Linux або `%APPDATA%\ai-relay\` на
-  Windows (профілі — у `Partitions/`).
-- **Cookies = пароль.** Папка сесій не повинна потрапляти в git, бекапи чи публічні сховища: файл
-  `Cookies` дозволяє увійти в акаунт без пароля. Тому профілі лежать поза репозиторієм, а
-  `npm run check:sessions` (він же в CI та перед кожним релізом) падає, якщо хтось додав `Cookies`,
-  `Partitions/` чи інші дані сесій у git.
-- Права доступу (Linux): каталог `~/.config/ai-relay` — `700`, файли `config.json` і `services.json` —
-  `600`. На Windows дані лежать у профілі користувача.
-- **Дозволи лише для своїх доменів.** Мікрофон, буфер обміну, сповіщення та fullscreen видаються
-  лише сторінкам на `https:`-хостах із `hosts` відповідного сервісу (точний збіг або піддомен).
-  Камера, pointer lock, геолокація та інші дозволи заборонені завжди; чужий сайт у застосунку не
-  отримає жодного дозволу.
-- **Вийти з акаунта** можна через `Ctrl+K` → «Вийти з акаунта (очистити сесію)». Очищаються cookies,
-  localStorage і кеш лише вибраного сервісу. Повне скидання — видалити `~/.config/ai-relay/` (Linux) або
+- All session data lives locally: `~/.config/ai-relay/` on Linux or `%APPDATA%\ai-relay\` on
+  Windows (profiles under `Partitions/`).
+- **Cookies are passwords.** Never commit, back up or share the session folder: a `Cookies` file
+  gives full account access without the password. Profiles live outside the repository, and
+  `npm run check:sessions` (also run in CI and before every release) fails if `Cookies`,
+  `Partitions/` or other session data gets tracked by git.
+- File permissions (Linux): `~/.config/ai-relay` is `700`, `config.json` / `services.json` are `600`.
+  On Windows the folder lives inside your user profile.
+- **Permissions are scoped to the service's own hosts.** Microphone, clipboard, notifications and
+  fullscreen are granted only to `https:` pages whose hostname equals or is a subdomain of one of that
+  service's `hosts`. Camera, pointer lock, geolocation and everything else stay denied; a foreign page
+  inside the app gets nothing.
+- **Sign out** via `Ctrl+K` → “Sign out (clear session)”. This wipes cookies, localStorage and cache
+  for the selected service only. Full reset: delete `~/.config/ai-relay/` (Linux) or
   `%APPDATA%\ai-relay\` (Windows).
-- Сесії не експортуються й не синхронізуються між пристроями — це зроблено навмисно.
-- AI Relay не має власного бекенду: трафік іде напряму до Anthropic, OpenAI і Google.
-- Застосунок не збирає телеметрію, не пише логи ваших чатів і не має доступу до вмісту сторінок
-  (renderer ізольований, `contextIsolation` увімкнено, Node.js у сторінках вимкнено).
+- Sessions are never exported or synced between devices — by design.
+- AI Relay has no backend: traffic goes directly to Anthropic, OpenAI and Google.
+- No telemetry, no chat logs, no access to page contents — the renderer is isolated with
+  `contextIsolation`, and remote pages run sandboxed without Node.js integration.
+- Link policy: only the service's own hosts/subdomains and a small OAuth allow-list open in-app;
+  sibling subdomains (e.g. `sites.google.com` for Gemini) and everything else go to the system browser.
 
-### Якщо Google не пускає в акаунт
+### If Google blocks sign-in
 
-Вбудовані браузери часто блокують на сторінці входу Google. AI Relay маскується під звичайний Chrome
-(User-Agent + Client Hints), і типовий OAuth-попап працює. Якщо все ж побачили
-«This browser or app may not be secure»:
+Embedded browsers are often blocked on Google's sign-in page. AI Relay masquerades as stock Chrome
+(User-Agent + Client Hints), and the usual OAuth popup works. If you still see “This browser or app
+may not be secure”:
 
-1. Оновіться до останнього релізу.
-2. Спробуйте вхід через email / magic link, якщо сервіс це підтримує.
-3. Створіть issue й додайте версію застосунку, дистрибутив і текст помилки.
+1. Update to the latest release.
+2. Try an email / magic-link flow where available.
+3. Open an issue with your distro, app version and the exact error text.
 
-## Свої сервіси
+## Custom services
 
-Відредагуйте `~/.config/ai-relay/services.json` на Linux або `%APPDATA%\ai-relay\services.json` на
-Windows (файл створюється при першому запуску) і перезапустіть застосунок:
+Edit `~/.config/ai-relay/services.json` (Linux) or `%APPDATA%\ai-relay\services.json` (Windows) —
+the file is created on first launch — and restart the app:
 
 ```json
 {
@@ -197,76 +190,75 @@ Windows (файл створюється при першому запуску) �
 }
 ```
 
-| Поле | Обов'язкове | Опис |
+| Field | Required | Description |
 | --- | --- | --- |
-| `id` | так | Унікальний ідентифікатор: латиниця, цифри, дефіс |
-| `name` | так | Назва на вкладці (до 24 символів) |
-| `url` | так | Стартова сторінка, тільки `http(s)` |
-| `color` | ні | Колір вкладки у форматі `#rrggbb` |
-| `hosts` | ні | Домени, які відкриваються всередині; за замовчуванням — хост із `url` |
+| `id` | yes | Unique identifier: lowercase latin letters, digits and hyphens |
+| `name` | yes | Tab label (up to 24 characters) |
+| `url` | yes | Start page, `http(s)` only |
+| `color` | no | Tab colour as `#rrggbb` |
+| `hosts` | no | Domains that open in-app; defaults to the host from `url` |
 
-Невдалі записи ігноруються з попередженням у консолі — решта сервісів продовжує працювати.
+Invalid entries are skipped with a console warning; the rest of the services keep working.
 
-## Конфігурація
+## Configuration
 
-`config.json` (у `~/.config/ai-relay/` на Linux або `%APPDATA%\ai-relay\` на Windows) зберігає
-розмір/позицію вікна, останній сервіс і масштаб. Видаліть файл, щоб скинути налаштування.
+`config.json` (in `~/.config/ai-relay/` on Linux or `%APPDATA%\ai-relay\` on Windows) stores the
+window size/position, last service, zoom levels and interface language. Delete the file to reset
+settings.
 
-Якщо ваш віконний менеджер погано поводиться з вікном без рамки, запустіть із нативною рамкою:
+If your window manager handles frameless windows poorly, start with the native frame:
 
 ```bash
 AI_RELAY_NATIVE_FRAME=1 ai-relay
 ```
 
-## Як це працює
+## How it works
 
-- Головне вікно Electron малює лише «хром»: вкладки, навігацію, палітру.
-- Кожен сервіс — окремий `WebContentsView` з власним persistent-розділом
-  (`persist:ai-relay-<id>`). View створюється лениво при першому відкритті й **не знищується** при
-  перемиканні — змінюється лише видимість. Саме тому перемикання миттєве.
-- Для кожного розділу підміняються User-Agent і Client Hints, щоб провайдери не вважали Chromium
-  вбудованим браузером.
-- Політика посилань: точний хост або піддомен із `hosts` сервісу та відомі OAuth-провайдери —
-  всередині; інші піддомени (наприклад `sites.google.com` для Gemini) і решта сайтів — у системний
-  браузер.
-- Чисті хелпери (політика посилань, валідація сервісів, масштаб, клавіші) винесені в `src/shared/` і
-  покриті тестами.
+- The Electron window only renders the chrome (tabs, toolbar, palette).
+- Each service is a separate `WebContentsView` with its own persistent partition
+  (`persist:ai-relay-<id>`). A view is created lazily on first visit and **never destroyed** on
+  switching — only visibility changes, which is what makes switching instant.
+- Per-session User-Agent and Client Hints spoofing keeps providers from treating Chromium as an
+  embedded browser.
+- Link policy: the exact host or a subdomain from the service's `hosts` plus known OAuth providers
+  stay in-app; other subdomains (e.g. `sites.google.com` for Gemini) and other sites go to the system
+  browser.
+- Pure helpers (link policy, service validation, zoom, keymap, translations) live in `src/shared/`
+  and are unit tested.
 
 ```
 src/
-├── main/         # Electron main: вікно, IPC, ViewManager, сесії, конфіг
-├── preload/      # вузький contextBridge API для UI
-├── renderer/     # вкладки, тулбар, командна палітра (без фреймворків)
-└── shared/       # чисті функції + тести
+├── main/         # Electron main: window, IPC, ViewManager, sessions, config
+├── preload/      # narrow contextBridge API for the UI
+├── renderer/     # tabs, toolbar, command palette (no frameworks)
+└── shared/       # pure functions + tests
 ```
 
-Детальніше — у [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for architecture and development details.
 
-## Обмеження
+## Limitations
 
-- Кожен сервіс — це повноцінний Chromium-профіль. Три активні AI-чати можуть займати 1–2 ГБ RAM;
-  для комфортної роботи бажано 8 ГБ+.
-- Підтримуються Linux (AppImage, `.deb`, Arch PKGBUILD) і Windows (інсталятор NSIS); інші ОС не
-  тестуються.
-- Провайдери іноді змінюють анти-бот перевірки. Якщо ламається вхід — це bug, створюйте issue.
-- Автооновлення поки немає: слідкуйте за релізами на GitHub.
+- Each service is a full Chromium profile; three active AI chats can use 1–2 GB of RAM. 8 GB+ is
+  recommended for comfortable use.
+- Linux (AppImage, `.deb`, Arch PKGBUILD) and Windows (NSIS installer) are supported; other platforms
+  are untested.
+- Providers occasionally change anti-bot checks; report login breakage as an issue.
+- No auto-update yet — watch GitHub Releases.
 
 ## Roadmap
 
-- [x] Ізольовані persistent-сесії для Claude / ChatGPT / Gemini
-- [x] Миттєве перемикання без перезавантаження сторінок
-- [x] Командна палітра та гарячі клавіші
-- [x] Користувацькі сервіси через `services.json`
-- [x] AppImage + `.deb` для Linux, інсталятор для Windows, CI та релізи
-- [ ] Кілька профілів на один сервіс (робочий / особистий акаунт)
-- [ ] Опційне блокування трекерів
-- [ ] Локалізація інтерфейсу (англійська)
-- [ ] Flatpak і `.rpm`
-- [ ] Автооновлення з GitHub Releases
+- [x] Isolated persistent sessions for Claude / ChatGPT / Gemini
+- [x] Instant switching without reloading pages
+- [x] Command palette and keyboard shortcuts
+- [x] Custom services via `services.json`
+- [x] AppImage + `.deb` for Linux, Windows installer, CI and releases
+- [x] English / Ukrainian interface localization
+- [ ] Multiple profiles per service (work / personal account)
+- [ ] Optional tracker blocking
+- [ ] Flatpak and `.rpm`
+- [ ] Auto-update from GitHub Releases
 
-## Ліцензія
+## License
 
-[MIT](LICENSE) © 2026 Tenka2.
-
-AI Relay не пов'язаний з Anthropic, OpenAI чи Google. Назви Claude, ChatGPT і Gemini та відповідні
-логотипи належать їхнім власникам.
+[MIT](LICENSE) © 2026 Tenka2. Not affiliated with Anthropic, OpenAI or Google. All product names and
+logos belong to their respective owners.
