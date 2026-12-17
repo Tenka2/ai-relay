@@ -1,87 +1,27 @@
 'use strict';
 
 const api = window.relay;
+const { normalizeLanguage, translate } = window.RelayI18n;
 
 const SERVICE_HINTS = ['Ctrl+1', 'Ctrl+2', 'Ctrl+3', 'Ctrl+4', 'Ctrl+5', 'Ctrl+6', 'Ctrl+7', 'Ctrl+8', 'Ctrl+9'];
+const ZOOM_MIN_LEVEL = -4;
+const ZOOM_MAX_LEVEL = 5;
 
 const COMMANDS = [
-  {
-    id: 'reload',
-    label: 'Перезавантажити сторінку',
-    hint: 'Ctrl+R',
-    keywords: 'reload refresh оновити перезавантажити',
-  },
-  {
-    id: 'hard-reload',
-    label: 'Перезавантажити без кешу',
-    hint: 'Ctrl+Shift+R',
-    keywords: 'hard reload cache кеш',
-  },
-  {
-    id: 'back',
-    label: 'Назад',
-    hint: 'Alt+←',
-    keywords: 'back history назад історія',
-    needs: 'back',
-  },
-  {
-    id: 'forward',
-    label: 'Вперед',
-    hint: 'Alt+→',
-    keywords: 'forward history вперед історія',
-    needs: 'forward',
-  },
-  {
-    id: 'home',
-    label: 'На початкову сторінку',
-    keywords: 'home start початкова головна',
-  },
-  {
-    id: 'external',
-    label: 'Відкрити в системному браузері',
-    hint: '↗',
-    keywords: 'browser external браузер зовнішній',
-  },
-  {
-    id: 'copy-url',
-    label: 'Копіювати поточний URL',
-    keywords: 'copy url копіювати посилання',
-  },
-  {
-    id: 'zoom-in',
-    label: 'Збільшити масштаб',
-    hint: 'Ctrl+=',
-    keywords: 'zoom in масштаб більше',
-  },
-  {
-    id: 'zoom-out',
-    label: 'Зменшити масштаб',
-    hint: 'Ctrl+-',
-    keywords: 'zoom out масштаб менше',
-  },
-  {
-    id: 'zoom-reset',
-    label: 'Скинути масштаб',
-    hint: 'Ctrl+0',
-    keywords: 'zoom reset масштаб скинути',
-  },
-  {
-    id: 'devtools',
-    label: 'Інструменти розробника',
-    hint: 'Ctrl+Shift+I',
-    keywords: 'devtools inspect розробник',
-  },
-  {
-    id: 'logout',
-    label: 'Вийти з акаунта (очистити сесію)',
-    keywords: 'logout sign out вийти акаунт сесія очистити',
-    danger: true,
-  },
-  {
-    id: 'about',
-    label: 'Про AI Relay',
-    keywords: 'about github про проєкт',
-  },
+  { id: 'reload', hint: 'Ctrl+R' },
+  { id: 'hard-reload', hint: 'Ctrl+Shift+R' },
+  { id: 'back', hint: 'Alt+←', needs: 'back' },
+  { id: 'forward', hint: 'Alt+→', needs: 'forward' },
+  { id: 'home' },
+  { id: 'external', hint: '↗' },
+  { id: 'copy-url' },
+  { id: 'zoom-in', hint: 'Ctrl+=' },
+  { id: 'zoom-out', hint: 'Ctrl+-' },
+  { id: 'zoom-reset', hint: 'Ctrl+0' },
+  { id: 'language' },
+  { id: 'devtools', hint: 'Ctrl+Shift+I' },
+  { id: 'logout', danger: true },
+  { id: 'about' },
 ];
 
 const COMMAND_ICONS = {
@@ -99,6 +39,12 @@ const COMMAND_ICONS = {
   'zoom-in': ['M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z', 'M21 21l-4.3-4.3', 'M8 11h6', 'M11 8v6'],
   'zoom-out': ['M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z', 'M21 21l-4.3-4.3', 'M8 11h6'],
   'zoom-reset': ['M3 12a9 9 0 1 0 3-6.7', 'M3 4v5h5'],
+  language: [
+    'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z',
+    'M2 12h20',
+    'M12 2a15 15 0 0 1 0 20',
+    'M12 2a15 15 0 0 0 0 20',
+  ],
   devtools: ['M8 9l-3 3 3 3', 'M16 9l3 3-3 3', 'M13 5l-2 14'],
   logout: [
     'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3',
@@ -132,6 +78,9 @@ const state = {
   activity: new Set(),
   nativeFrame: false,
   maximized: false,
+  zoomLevel: 0,
+  zoomPercent: 100,
+  language: 'en',
   version: '',
   paletteOpen: false,
   paletteItems: [],
@@ -142,11 +91,16 @@ const els = {
   titlebar: document.getElementById('titlebar'),
   tabs: document.getElementById('tabs'),
   status: document.getElementById('status'),
+  zoomOut: document.getElementById('zoom-out'),
+  zoomReset: document.getElementById('zoom-reset'),
+  zoomIn: document.getElementById('zoom-in'),
   origin: document.getElementById('origin'),
   back: document.getElementById('back'),
   forward: document.getElementById('forward'),
   reload: document.getElementById('reload'),
   paletteBtn: document.getElementById('palette-btn'),
+  languageBtn: document.getElementById('language-btn'),
+  languageLabel: document.getElementById('language-label'),
   overlay: document.getElementById('overlay'),
   input: document.getElementById('palette-input'),
   list: document.getElementById('palette-list'),
@@ -156,6 +110,10 @@ const els = {
   winClose: document.getElementById('win-close'),
 };
 
+function t(key, vars) {
+  return translate(state.language, key, vars);
+}
+
 function emptyNav() {
   return {
     url: '',
@@ -164,6 +122,44 @@ function emptyNav() {
     canGoForward: false,
     loading: false,
   };
+}
+
+function applyLanguage() {
+  document.documentElement.lang = state.language;
+
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    el.textContent = t(el.dataset.i18n);
+  }
+  for (const el of document.querySelectorAll('[data-i18n-title]')) {
+    el.title = t(el.dataset.i18nTitle);
+  }
+  for (const el of document.querySelectorAll('[data-i18n-aria-label]')) {
+    el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel));
+  }
+  for (const el of document.querySelectorAll('[data-i18n-placeholder]')) {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  }
+
+  els.languageLabel.textContent = state.language === 'uk' ? 'UK' : 'EN';
+  const languageTitle =
+    state.language === 'en' ? t('switchToUkrainian') : t('switchToEnglish');
+  els.languageBtn.title = languageTitle;
+  els.languageBtn.setAttribute('aria-label', languageTitle);
+
+  els.paletteVersion.textContent = state.version ? `AI Relay ${state.version}` : 'AI Relay';
+  updateNav();
+  updateZoom();
+  updateWindowControls();
+
+  if (state.paletteOpen) {
+    state.paletteItems = buildPaletteItems(els.input.value);
+    renderPalette();
+  }
+}
+
+async function toggleLanguage() {
+  const next = state.language === 'en' ? 'uk' : 'en';
+  await api.setLanguage(next);
 }
 
 /* ---------- Rendering ---------- */
@@ -229,8 +225,8 @@ function updateNav() {
 
   const loading = Boolean(state.nav.loading);
   document.body.classList.toggle('is-loading', loading);
-  els.reload.title = loading ? 'Зупинити' : 'Перезавантажити (Ctrl+R)';
-  els.reload.setAttribute('aria-label', loading ? 'Зупинити' : 'Перезавантажити');
+  els.reload.title = loading ? t('stopTitle') : t('reloadTitle');
+  els.reload.setAttribute('aria-label', loading ? t('stopLabel') : t('reloadLabel'));
 
   updateOrigin();
 }
@@ -249,13 +245,20 @@ function updateOrigin() {
   }
   els.origin.hidden = !host;
   els.origin.textContent = host;
-  els.origin.title = `${url}\nНатисніть, щоб скопіювати URL`;
+  els.origin.title = t('originTitleFull', { url });
+}
+
+function updateZoom() {
+  els.zoomReset.textContent = `${state.zoomPercent}%`;
+  els.zoomOut.disabled = state.zoomLevel <= ZOOM_MIN_LEVEL;
+  els.zoomIn.disabled = state.zoomLevel >= ZOOM_MAX_LEVEL;
 }
 
 function updateWindowControls() {
   document.body.classList.toggle('is-maximized', state.maximized);
-  els.winMax.title = state.maximized ? 'Відновити' : 'Розгорнути';
-  els.winMax.setAttribute('aria-label', state.maximized ? 'Відновити' : 'Розгорнути');
+  const label = state.maximized ? t('restoreTitle') : t('maximizeTitle');
+  els.winMax.title = label;
+  els.winMax.setAttribute('aria-label', state.maximized ? t('restoreLabel') : t('maximizeLabel'));
 }
 
 let statusTimer = null;
@@ -298,7 +301,7 @@ function buildPaletteItems(query) {
       label: service.name,
       hint: SERVICE_HINTS[index] || '',
       color: service.color,
-      badge: service.id === state.activeId ? 'активний' : '',
+      badge: service.id === state.activeId ? t('paletteActive') : '',
       keywords: `${service.id} ${service.name} ${service.url}`,
     });
   });
@@ -306,13 +309,14 @@ function buildPaletteItems(query) {
   for (const command of COMMANDS) {
     if (command.needs === 'back' && !state.nav.canGoBack) continue;
     if (command.needs === 'forward' && !state.nav.canGoForward) continue;
+    const label = t(`cmd.${command.id}`);
     items.push({
       kind: 'command',
       id: command.id,
-      label: command.label,
+      label,
       hint: command.hint || '',
       danger: Boolean(command.danger),
-      keywords: `${command.keywords} ${command.label}`,
+      keywords: `${t(`cmdKeywords.${command.id}`)} ${label}`,
     });
   }
 
@@ -352,7 +356,7 @@ function renderPalette() {
   if (state.paletteItems.length === 0) {
     const empty = document.createElement('li');
     empty.className = 'palette-empty';
-    empty.textContent = 'Нічого не знайдено';
+    empty.textContent = t('paletteEmpty');
     els.list.append(empty);
     return;
   }
@@ -452,6 +456,10 @@ async function runPaletteItem(index) {
   }
 
   closePalette();
+  if (item.id === 'language') {
+    await toggleLanguage();
+    return;
+  }
   await api.command(item.id);
 }
 
@@ -464,10 +472,13 @@ function handleEvent(event) {
     case 'active':
       state.activeId = event.id;
       state.nav = event.nav || emptyNav();
+      if (typeof event.zoomLevel === 'number') state.zoomLevel = event.zoomLevel;
+      if (typeof event.zoomPercent === 'number') state.zoomPercent = event.zoomPercent;
       state.activity.delete(event.id);
       state.loading.set(event.id, Boolean(state.nav.loading));
       updateTabs();
       updateNav();
+      updateZoom();
       break;
 
     case 'status':
@@ -492,7 +503,16 @@ function handleEvent(event) {
       break;
 
     case 'zoom':
-      showStatus(`Масштаб ${event.percent}%`);
+      if (event.id && event.id !== state.activeId) break;
+      if (typeof event.level === 'number') state.zoomLevel = event.level;
+      if (typeof event.percent === 'number') state.zoomPercent = event.percent;
+      updateZoom();
+      showStatus(t('zoomStatus', { percent: state.zoomPercent }));
+      break;
+
+    case 'language':
+      state.language = normalizeLanguage(event.language);
+      applyLanguage();
       break;
 
     case 'toast':
@@ -570,6 +590,10 @@ els.reload.addEventListener('click', () =>
   void api.command(state.nav.loading ? 'stop' : 'reload'),
 );
 els.paletteBtn.addEventListener('click', () => openPalette());
+els.languageBtn.addEventListener('click', () => void toggleLanguage());
+els.zoomOut.addEventListener('click', () => void api.command('zoom-out'));
+els.zoomReset.addEventListener('click', () => void api.command('zoom-reset'));
+els.zoomIn.addEventListener('click', () => void api.command('zoom-in'));
 els.origin.addEventListener('click', () => void api.command('copy-url'));
 
 els.winMin.addEventListener('click', () => api.windowControl('minimize'));
@@ -621,16 +645,16 @@ async function init() {
   state.nav = initial.nav || emptyNav();
   state.nativeFrame = Boolean(initial.nativeFrame);
   state.maximized = Boolean(initial.maximized);
+  state.zoomLevel = typeof initial.zoomLevel === 'number' ? initial.zoomLevel : 0;
+  state.zoomPercent = typeof initial.zoomPercent === 'number' ? initial.zoomPercent : 100;
+  state.language = normalizeLanguage(initial.language);
   state.version = initial.version || '';
 
   if (state.activeId) state.loading.set(state.activeId, Boolean(state.nav.loading));
 
   document.body.classList.toggle('native-frame', state.nativeFrame);
-  els.paletteVersion.textContent = state.version ? `AI Relay ${state.version}` : 'AI Relay';
-
+  applyLanguage();
   renderTabs();
-  updateNav();
-  updateWindowControls();
 }
 
 void init();

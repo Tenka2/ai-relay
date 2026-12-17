@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uk">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -19,28 +19,43 @@
         </svg>
       </div>
 
-      <nav id="tabs" class="tabs" role="tablist" aria-label="AI сервіси"></nav>
+      <nav id="tabs" class="tabs" role="tablist" aria-label="AI services" data-i18n-aria-label="tabsLabel"></nav>
 
       <div class="drag-spacer"></div>
 
       <div id="status" class="status" hidden></div>
 
-      <button id="origin" class="origin" type="button" title="Копіювати URL" hidden></button>
+      <div class="zoom-controls" role="group" aria-label="Zoom">
+        <button id="zoom-out" class="zoom-btn" type="button" title="Zoom out (Ctrl+-)" aria-label="Zoom out" data-i18n-title="zoomOutTitle" data-i18n-aria-label="zoomOutLabel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M5 12h14" />
+          </svg>
+        </button>
+        <button id="zoom-reset" class="zoom-value" type="button" title="Reset zoom (Ctrl+0)" aria-label="Reset zoom" data-i18n-title="zoomResetTitle" data-i18n-aria-label="zoomResetLabel">100%</button>
+        <button id="zoom-in" class="zoom-btn" type="button" title="Zoom in (Ctrl+=)" aria-label="Zoom in" data-i18n-title="zoomInTitle" data-i18n-aria-label="zoomInLabel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+          </svg>
+        </button>
+      </div>
+
+      <button id="origin" class="origin" type="button" title="Copy URL" data-i18n-title="originTitle" hidden></button>
 
       <div class="nav-controls">
-        <button id="back" class="icon-btn" type="button" title="Назад (Alt+←)" aria-label="Назад" disabled>
+        <button id="back" class="icon-btn" type="button" title="Back (Alt+←)" aria-label="Back" data-i18n-title="backTitle" data-i18n-aria-label="backLabel" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M19 12H5" />
             <path d="M12 19l-7-7 7-7" />
           </svg>
         </button>
-        <button id="forward" class="icon-btn" type="button" title="Вперед (Alt+→)" aria-label="Вперед" disabled>
+        <button id="forward" class="icon-btn" type="button" title="Forward (Alt+→)" aria-label="Forward" data-i18n-title="forwardTitle" data-i18n-aria-label="forwardLabel" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M5 12h14" />
             <path d="M12 5l7 7-7 7" />
           </svg>
         </button>
-        <button id="reload" class="icon-btn" type="button" title="Перезавантажити (Ctrl+R)" aria-label="Перезавантажити">
+        <button id="reload" class="icon-btn" type="button" title="Reload (Ctrl+R)" aria-label="Reload" data-i18n-title="reloadTitle" data-i18n-aria-label="reloadLabel">
           <svg class="icon-reload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 11a8 8 0 1 0-2.3 6.1" />
             <path d="M20 4v7h-7" />
@@ -52,17 +67,27 @@
         </button>
       </div>
 
-      <button id="palette-btn" class="palette-btn" type="button" title="Командна палітра (Ctrl+K)">
+      <button id="palette-btn" class="palette-btn" type="button" title="Command palette (Ctrl+K)" data-i18n-title="paletteTitle">
         <kbd>Ctrl</kbd><kbd>K</kbd>
       </button>
 
+      <button id="language-btn" class="language-btn" type="button" title="Switch language to Ukrainian" aria-label="Switch language to Ukrainian" data-i18n-title="switchToUkrainian" data-i18n-aria-label="switchToUkrainian">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M3 12h18" />
+          <path d="M12 3a14 14 0 0 1 0 18" />
+          <path d="M12 3a14 14 0 0 0 0 18" />
+        </svg>
+        <span id="language-label">EN</span>
+      </button>
+
       <div id="window-controls" class="window-controls">
-        <button id="win-min" class="win-btn" type="button" title="Згорнути" aria-label="Згорнути">
+        <button id="win-min" class="win-btn" type="button" title="Minimize" aria-label="Minimize" data-i18n-title="minimizeTitle" data-i18n-aria-label="minimizeLabel">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M5 12h14" />
           </svg>
         </button>
-        <button id="win-max" class="win-btn" type="button" title="Розгорнути" aria-label="Розгорнути">
+        <button id="win-max" class="win-btn" type="button" title="Maximize" aria-label="Maximize" data-i18n-title="maximizeTitle" data-i18n-aria-label="maximizeLabel">
           <svg class="icon-maximize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="5" y="5" width="14" height="14" rx="2" />
           </svg>
@@ -71,7 +96,7 @@
             <path d="M16 16v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2" />
           </svg>
         </button>
-        <button id="win-close" class="win-btn win-close" type="button" title="Закрити" aria-label="Закрити">
+        <button id="win-close" class="win-btn win-close" type="button" title="Close" aria-label="Close" data-i18n-title="closeTitle" data-i18n-aria-label="closeLabel">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M6 6l12 12" />
             <path d="M18 6L6 18" />
@@ -81,24 +106,26 @@
     </header>
 
     <div id="overlay" class="overlay" hidden>
-      <div class="palette" role="dialog" aria-modal="true" aria-label="Командна палітра">
+      <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette" data-i18n-aria-label="paletteLabel">
         <input
           id="palette-input"
           class="palette-input"
           type="text"
-          placeholder="Сервіс або команда…"
+          placeholder="Service or command…"
+          data-i18n-placeholder="palettePlaceholder"
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
         />
-        <ul id="palette-list" class="palette-list" role="listbox" aria-label="Команди"></ul>
+        <ul id="palette-list" class="palette-list" role="listbox" aria-label="Commands" data-i18n-aria-label="paletteListLabel"></ul>
         <div class="palette-footer">
-          <span><kbd>↑</kbd><kbd>↓</kbd> вибір · <kbd>Enter</kbd> відкрити · <kbd>Esc</kbd> закрити</span>
+          <span><kbd>↑</kbd><kbd>↓</kbd> <span data-i18n="paletteSelect">select</span> · <kbd>Enter</kbd> <span data-i18n="paletteOpen">open</span> · <kbd>Esc</kbd> <span data-i18n="paletteClose">close</span></span>
           <span id="palette-version" class="palette-version"></span>
         </div>
       </div>
     </div>
 
+    <script src="../shared/i18n.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

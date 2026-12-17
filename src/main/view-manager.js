@@ -16,7 +16,7 @@ const BACKGROUND = '#0d0f13';
  * makes switching instant and preserves scroll position, drafts and streams.
  */
 class ViewManager {
-  constructor({ win, services, store, chromeHeight, send, onCommand }) {
+  constructor({ win, services, store, chromeHeight, send, onCommand, t }) {
     this.win = win;
     this.services = services;
     this.byId = new Map(services.map((service) => [service.id, service]));
@@ -24,6 +24,7 @@ class ViewManager {
     this.chromeHeight = chromeHeight;
     this.send = send;
     this.onCommand = onCommand;
+    this.t = typeof t === 'function' ? t : (key) => key;
     this.views = new Map();
     this.preparedSessions = new Set();
     this.activeId = null;
@@ -157,7 +158,7 @@ class ViewManager {
       this.send({
         type: 'toast',
         kind: 'error',
-        message: `${service.name}: ${description || 'не вдалося завантажити'} (${code})`,
+        message: `${service.name}: ${description || this.t('loadFailed')} (${code})`,
       });
     });
 
@@ -165,7 +166,7 @@ class ViewManager {
       this.send({
         type: 'toast',
         kind: 'error',
-        message: `${service.name}: сторінка впала (${details.reason}). Натисніть ⟳.`,
+        message: this.t('crashed', { name: service.name, reason: details.reason }),
       });
     });
 
@@ -220,11 +221,11 @@ class ViewManager {
       if (linkUrl) {
         template.push(
           {
-            label: 'Відкрити посилання в системному браузері',
+            label: this.t('contextOpenLink'),
             click: () => shell.openExternal(linkUrl).catch(() => {}),
           },
           {
-            label: 'Копіювати адресу посилання',
+            label: this.t('contextCopyLink'),
             click: () => clipboard.writeText(linkUrl),
           },
           { type: 'separator' },
@@ -234,41 +235,44 @@ class ViewManager {
 
     if (params.isEditable) {
       template.push(
-        { role: 'undo', label: 'Скасувати' },
-        { role: 'redo', label: 'Повторити' },
+        { role: 'undo', label: this.t('contextUndo') },
+        { role: 'redo', label: this.t('contextRedo') },
         { type: 'separator' },
-        { role: 'cut', label: 'Вирізати' },
-        { role: 'copy', label: 'Копіювати' },
-        { role: 'paste', label: 'Вставити' },
-        { role: 'selectAll', label: 'Виділити все' },
+        { role: 'cut', label: this.t('contextCut') },
+        { role: 'copy', label: this.t('contextCopy') },
+        { role: 'paste', label: this.t('contextPaste') },
+        { role: 'selectAll', label: this.t('contextSelectAll') },
         { type: 'separator' },
       );
     } else if (params.selectionText) {
-      template.push({ role: 'copy', label: 'Копіювати' }, { type: 'separator' });
+      template.push(
+        { role: 'copy', label: this.t('contextCopy') },
+        { type: 'separator' },
+      );
     }
 
     template.push(
       {
-        label: 'Назад',
+        label: this.t('contextBack'),
         enabled: wc.navigationHistory.canGoBack(),
         click: () => this.goBack(),
       },
       {
-        label: 'Вперед',
+        label: this.t('contextForward'),
         enabled: wc.navigationHistory.canGoForward(),
         click: () => this.goForward(),
       },
-      { label: 'Перезавантажити', click: () => wc.reload() },
+      { label: this.t('contextReload'), click: () => wc.reload() },
       { type: 'separator' },
       {
-        label: 'Відкрити поточну сторінку в браузері',
+        label: this.t('contextOpenPage'),
         click: () => {
           const current = wc.getURL();
           if (/^https?:/i.test(current)) shell.openExternal(current).catch(() => {});
         },
       },
       {
-        label: 'Інструменти розробника',
+        label: this.t('contextDevtools'),
         click: () => wc.openDevTools({ mode: 'detach' }),
       },
     );
@@ -322,7 +326,13 @@ class ViewManager {
 
     if (changed) {
       this.store.set('lastService', id);
-      this.send({ type: 'active', id, nav: this.navOf(id) });
+      this.send({
+        type: 'active',
+        id,
+        nav: this.navOf(id),
+        zoomLevel: this.zoomLevelOf(id),
+        zoomPercent: this.zoomPercentOf(id),
+      });
     }
     this.send({ type: 'activity', id, active: false });
     return true;
@@ -406,6 +416,15 @@ class ViewManager {
 
   stop() {
     this.activeView()?.webContents.stop();
+  }
+
+  zoomLevelOf(id = this.activeId) {
+    if (!id) return 0;
+    return clampZoom(this.zoom[id] ?? 0);
+  }
+
+  zoomPercentOf(id = this.activeId) {
+    return zoomPercent(this.zoomLevelOf(id));
   }
 
   setZoom(level, id = this.activeId) {

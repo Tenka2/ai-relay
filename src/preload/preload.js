@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('relay', {
       shiftKey: Boolean(input?.shiftKey),
     }),
   setOverlay: (open) => invoke('relay:overlay', Boolean(open)),
+  setLanguage: (language) => invoke('relay:language', String(language)),
   windowControl: (action) => invoke('relay:window', String(action)),
   onEvent: (callback) => {
     const listener = (_event, payload) => {

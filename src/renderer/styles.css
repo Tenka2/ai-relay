@@ -208,6 +208,67 @@ kbd {
   color: color-mix(in srgb, var(--danger) 70%, var(--text));
 }
 
+.zoom-controls {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  margin: 0 2px;
+  padding: 0 1px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  -webkit-app-region: no-drag;
+}
+
+.zoom-btn {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.zoom-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.zoom-btn:hover:not(:disabled),
+.zoom-value:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.zoom-btn:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+
+.zoom-btn:focus-visible,
+.zoom-value:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.zoom-value {
+  min-width: 42px;
+  height: 24px;
+  padding: 0 4px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
 .origin {
   max-width: 170px;
   height: 26px;
@@ -302,6 +363,43 @@ body.is-loading .icon-stop {
 .palette-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+.language-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  margin: 0 2px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--chrome-2);
+  color: var(--muted);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+
+.language-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.language-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.language-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+#language-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .window-controls {

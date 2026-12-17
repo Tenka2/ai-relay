@@ -15,6 +15,7 @@ const {
 const { loadServices } = require('./services');
 const { Store } = require('./store');
 const { ViewManager } = require('./view-manager');
+const { normalizeLanguage, translate } = require('../shared/i18n');
 const { commandForInput } = require('../shared/keymap');
 
 const CHROME_HEIGHT = 48;
@@ -34,6 +35,7 @@ let mainWindow = null;
 let viewManager = null;
 let store = null;
 let services = [];
+let language = 'en';
 
 const COMMANDS = new Set([
   'reload',
@@ -78,6 +80,7 @@ async function bootstrap() {
   Menu.setApplicationMenu(null);
 
   store = new Store(path.join(app.getPath('userData'), 'config.json'));
+  language = normalizeLanguage(store.get('language', 'en'));
   services = loadServices(app.getPath('userData'));
 
   registerIpc();
@@ -126,6 +129,7 @@ function createWindow() {
       if (!win.isDestroyed()) win.webContents.send('relay:event', payload);
     },
     onCommand: runCommand,
+    t,
   });
 
   wireWindow(win);
@@ -223,6 +227,10 @@ function serviceFromArgv(argv) {
   return null;
 }
 
+function t(key, vars) {
+  return translate(language, key, vars);
+}
+
 function registerIpc() {
   const trusted = (event) => Boolean(mainWindow) && event.sender === mainWindow.webContents;
 
@@ -265,6 +273,17 @@ function registerIpc() {
     return true;
   });
 
+  ipcMain.handle('relay:language', (event, value) => {
+    if (!trusted(event)) return false;
+    const next = normalizeLanguage(value);
+    language = next;
+    store.set('language', next);
+    if (!mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('relay:event', { type: 'language', language: next });
+    }
+    return true;
+  });
+
   ipcMain.handle('relay:window', (event, action) => {
     if (!trusted(event) || !mainWindow) return false;
     if (action === 'minimize') {
@@ -290,8 +309,11 @@ function buildState() {
     })),
     activeId: viewManager?.activeId ?? null,
     nav: viewManager?.navOf(viewManager.activeId) ?? null,
+    zoomLevel: viewManager?.zoomLevelOf() ?? 0,
+    zoomPercent: viewManager?.zoomPercentOf() ?? 100,
     nativeFrame: NATIVE_FRAME,
     maximized: mainWindow?.isMaximized() ?? false,
+    language,
     version: app.getVersion(),
   };
 }
@@ -332,7 +354,7 @@ function runCommand(name) {
       const url = viewManager.activeView()?.webContents.getURL();
       if (url) {
         clipboard.writeText(url);
-        notify('URL скопійовано');
+        notify(t('urlCopied'));
       }
       break;
     }
@@ -366,11 +388,10 @@ async function logoutActive() {
 
   const { response } = await dialog.showMessageBox(mainWindow, {
     type: 'warning',
-    title: 'Вихід з акаунта',
-    message: `Очистити сесію ${service.name}?`,
-    detail:
-      'Cookies, localStorage і кеш цього сервісу буде видалено. Інші сервіси залишаться як є.',
-    buttons: ['Вийти', 'Скасувати'],
+    title: t('logoutTitle'),
+    message: t('logoutMessage', { name: service.name }),
+    detail: t('logoutDetail'),
+    buttons: [t('logoutConfirm'), t('logoutCancel')],
     defaultId: 1,
     cancelId: 1,
     noLink: true,
@@ -378,5 +399,5 @@ async function logoutActive() {
 
   if (response !== 0) return;
   await viewManager.logout(service.id);
-  notify(`${service.name}: сесію очищено`);
+  notify(t('sessionCleared', { name: service.name }));
 }
